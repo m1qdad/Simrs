@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ProsedurPasien;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+
+class ProsedurPasienController extends Controller
+{
+    public function index(Request $request)
+    {
+        //
+    }
+
+    public function create()
+    {
+        //
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'no_rawat' => 'required',
+            'kode' => 'required',
+        ]);
+
+        ProsedurPasien::insert([
+            'no_rawat' => $request->no_rawat,
+            'kode' => $request->kode,
+            'status' => 'Ralan',
+            'prioritas' => 1,
+        ]);
+
+        return redirect()->route('pasien-ralan.show', Crypt::encryptString($request->no_rawat))
+        ->with('message', 'Sukses Menyimpan!');
+    }
+
+    public function show(string $id)
+    {
+        //
+    }
+
+    public function edit(string $id)
+    {
+        //
+    }
+
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    public function destroy(Request $request, string $id)
+    {
+        $hapus = ProsedurPasien::where('no_rawat', Crypt::decryptString($id))
+        ->where('kode', $request->kode)
+        ->where('status', $request->status)
+        ->delete();
+
+        if ($hapus) {
+
+            return redirect()->route('pasien-ralan.show', $id)
+            ->with('message', 'Sukses Menghapus Data !');
+
+        } else {
+
+            return redirect()->route('pasien-ralan.show', $id)
+            ->with('message', 'Gagal Menghapus Data !');
+
+        }
+
+    }
+
+}
